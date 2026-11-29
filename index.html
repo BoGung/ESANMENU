@@ -201,7 +201,7 @@
 
     /* Summary rows matching the uploaded table image */
     .summary-sub-row td {
-      padding: 12px 14px;
+      padding: 10px 14px;
       font-weight: 700;
       font-size: 16px;
       background: #ffffff;
@@ -211,13 +211,42 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .summary-sub-value {
       font-variant-numeric: tabular-nums;
       font-size: 17px;
       color: var(--ink);
+    }
+
+    /* Editable transfer total input inside table */
+    .transfer-total-input {
+      width: 135px;
+      height: 34px;
+      padding: 4px 10px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      background: #f8fafc;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .transfer-total-input:hover {
+      border-color: #64748b;
+      background: #ffffff;
+    }
+
+    .transfer-total-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
     }
 
     .grand-total-row td {
@@ -248,7 +277,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-end;
-      gap: 12px;
+      gap: 14px;
     }
 
     .target-input-group {
@@ -261,10 +290,11 @@
       font-size: 15px;
       font-weight: 600;
       color: var(--ink);
+      white-space: nowrap;
     }
 
     .target-input {
-      width: 140px;
+      width: 135px;
       height: 40px;
       padding: 6px 12px;
       border: 1.5px solid #cbd5e1;
@@ -285,7 +315,8 @@
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
     }
 
-    .target-input.input-error {
+    .target-input.input-error,
+    .transfer-total-input.input-error {
       border-color: #dc2626;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
     }
@@ -368,8 +399,16 @@
               </td>
               <td colspan="2">
                 <div class="summary-sub-cell">
-                  <span>รวมเงินโอน</span>
-                  <span class="summary-sub-value" id="totalTransferAmount"></span>
+                  <label for="transferTotalInput">รวมเงินโอน</label>
+                  <input
+                    type="number"
+                    id="transferTotalInput"
+                    class="transfer-total-input"
+                    min="0"
+                    step="5"
+                    placeholder="ระบุยอดเงินโอน"
+                    aria-label="ระบุยอดรวมเงินโอน"
+                  >
                 </div>
               </td>
               <td class="col-total-amt" id="subRowBlankTotal"></td>
@@ -425,9 +464,12 @@
       transferQty: 0
     }));
 
+    // Track whether the user manually specified a transfer total before randomizing
+    let manualTransferTarget = null;
+
     const menuBody = document.getElementById("menuBody");
     const totalCashEl = document.getElementById("totalCashAmount");
-    const totalTransferEl = document.getElementById("totalTransferAmount");
+    const transferTotalInput = document.getElementById("transferTotalInput");
     const subRowBlankTotalEl = document.getElementById("subRowBlankTotal");
     const grandTotalEl = document.getElementById("grandTotalAmount");
     const targetInput = document.getElementById("targetTotalInput");
@@ -495,7 +537,7 @@
       });
     }
 
-    function updateCalculations() {
+    function updateCalculations(preserveTransferInput = false) {
       let sumCashAmount = 0;
       let sumTransferAmount = 0;
       let sumTotalQty = 0;
@@ -531,12 +573,77 @@
         }
       });
 
-      const grandTotal = sumCashAmount + sumTransferAmount;
+      const effectiveTransfer =
+        preserveTransferInput && manualTransferTarget !== null && !hasAnyValue
+          ? manualTransferTarget
+          : sumTransferAmount;
 
-      totalCashEl.textContent = hasAnyValue ? `${formatNumber(sumCashAmount)}` : "";
-      totalTransferEl.textContent = hasAnyValue ? `${formatNumber(sumTransferAmount)}` : "";
+      const grandTotal = sumCashAmount + effectiveTransfer;
+      const showTotals = hasAnyValue || (manualTransferTarget !== null && manualTransferTarget > 0);
+
+      totalCashEl.textContent = showTotals ? `${formatNumber(sumCashAmount)}` : "";
+
+      if (!preserveTransferInput) {
+        transferTotalInput.value = showTotals ? String(sumTransferAmount) : "";
+      }
+
       subRowBlankTotalEl.textContent = hasAnyValue ? `${formatNumber(sumTotalQty)}` : "";
-      grandTotalEl.textContent = hasAnyValue ? `${formatNumber(grandTotal)}` : "";
+      grandTotalEl.textContent = showTotals ? `${formatNumber(grandTotal)}` : "";
+    }
+
+    // Helper: distribute an exact target amount (rounded to 5 baht) into menu item quantities
+    function distributeAmountToItems(targetAmount) {
+      const quantities = new Array(MENU_ITEMS.length).fill(0);
+      let remaining = Math.max(0, Math.round(targetAmount / 5) * 5);
+
+      if (remaining === 0) {
+        return quantities;
+      }
+
+      const mainIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10];
+      const sideIndex = 9; // ข้าวเหนียว ขนมจีนเปล่า (price 5)
+
+      // Reserve a small portion (around 2% - 6%) for the 5-baht side item, spend the rest on main dishes
+      const sideBudgetMax = Math.min(remaining, Math.floor(remaining * (0.02 + Math.random() * 0.05)));
+      let mainTarget = remaining - sideBudgetMax;
+
+      let safety = 0;
+      while (mainTarget >= 30 && safety < 20000) {
+        safety++;
+        const affordable = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= mainTarget);
+        if (affordable.length === 0) break;
+        const pickIdx = affordable[Math.floor(Math.random() * affordable.length)];
+        const price = MENU_ITEMS[pickIdx].price;
+
+        const maxBatch = Math.max(1, Math.min(5, Math.floor(mainTarget / (price * 8))));
+        const qtyToAdd = Math.floor(Math.random() * maxBatch) + 1;
+
+        quantities[pickIdx] += qtyToAdd;
+        mainTarget -= price * qtyToAdd;
+        remaining -= price * qtyToAdd;
+      }
+
+      // Spend remaining on main dishes if possible before using 5-baht side
+      while (remaining >= 30) {
+        const valid = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= remaining);
+        if (valid.length === 0) break;
+        const pick = valid[Math.floor(Math.random() * valid.length)];
+        if (Math.random() < 0.8) {
+          quantities[pick] += 1;
+          remaining -= MENU_ITEMS[pick].price;
+        } else {
+          break;
+        }
+      }
+
+      // Fill any remainder with 5-baht items so the column sum matches targetAmount
+      if (remaining >= 5) {
+        const sideQty = Math.floor(remaining / 5);
+        quantities[sideIndex] += sideQty;
+        remaining -= sideQty * 5;
+      }
+
+      return quantities;
     }
 
     // Event delegation for select change and +/- buttons
@@ -550,8 +657,9 @@
           state[index].cashQty = val;
         } else if (type === "transfer") {
           state[index].transferQty = val;
+          manualTransferTarget = null;
         }
-        updateCalculations();
+        updateCalculations(false);
       }
     });
 
@@ -570,121 +678,157 @@
         current = Math.max(0, current - 1);
       }
       state[index][key] = current;
-      updateCalculations();
+      if (type === "transfer") {
+        manualTransferTarget = null;
+      }
+      updateCalculations(false);
     });
 
-    // Randomizer logic: generates realistic random quantities for each menu item and splits into cash & transfer
-    function randomizeForTarget(rawTarget) {
-      if (isNaN(rawTarget) || rawTarget < 0) {
+    // When user types in the "รวมเงินโอน" input box
+    transferTotalInput.addEventListener("input", () => {
+      transferTotalInput.classList.remove("input-error");
+      const raw = transferTotalInput.value.trim();
+      if (raw === "") {
+        manualTransferTarget = null;
+      } else {
+        const parsed = parseFloat(raw);
+        manualTransferTarget = !isNaN(parsed) && parsed >= 0 ? parsed : null;
+      }
+      updateCalculations(true);
+    });
+
+    // Randomizer logic referencing the specified Transfer Total ("รวมเงินโอน")
+    function randomizeAll() {
+      const rawTargetStr = targetInput.value.trim();
+      const rawTransferStr = transferTotalInput.value.trim();
+
+      const hasOverallTarget = rawTargetStr !== "";
+      const hasTransferTarget = rawTransferStr !== "";
+
+      const parsedOverall = parseFloat(rawTargetStr);
+      const parsedTransfer = parseFloat(rawTransferStr);
+
+      if (!hasOverallTarget && !hasTransferTarget) {
         targetInput.classList.add("input-error");
         targetInput.focus();
         return;
       }
-      targetInput.classList.remove("input-error");
 
-      if (rawTarget === 0) {
+      if (hasOverallTarget && (isNaN(parsedOverall) || parsedOverall < 0)) {
+        targetInput.classList.add("input-error");
+        targetInput.focus();
+        return;
+      }
+
+      if (hasTransferTarget && (isNaN(parsedTransfer) || parsedTransfer < 0)) {
+        transferTotalInput.classList.add("input-error");
+        transferTotalInput.focus();
+        return;
+      }
+
+      targetInput.classList.remove("input-error");
+      transferTotalInput.classList.remove("input-error");
+
+      // Case 1: Both values are 0
+      if (
+        (hasOverallTarget ? parsedOverall === 0 : true) &&
+        (hasTransferTarget ? parsedTransfer === 0 : true)
+      ) {
         state.forEach((row) => {
           row.cashQty = 0;
           row.transferQty = 0;
         });
-        updateCalculations();
+        manualTransferTarget = 0;
+        updateCalculations(false);
         return;
       }
 
-      // Pick a randomized target near the entered number (within ±3% and rounded to 5 baht, or exact if small)
-      const jitterRange = Math.max(5, Math.round((rawTarget * 0.025) / 5) * 5);
-      const randomOffsetSteps = Math.floor(Math.random() * ((jitterRange / 5) * 2 + 1)) - (jitterRange / 5);
-      let desiredTotal = Math.max(5, Math.round(rawTarget / 5) * 5 + randomOffsetSteps * 5);
-
-      const quantities = new Array(MENU_ITEMS.length).fill(0);
-      let remaining = desiredTotal;
-
-      // Relative popularity weights so main dishes get realistic portions and 5-baht side doesn't take over
-      const mainIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10];
-      const sideIndex = 9; // ข้าวเหนียว ขนมจีนเปล่า (price 5)
-
-      // Reserve a small portion (around 2% - 6%) for the 5-baht side item, spend the rest on main dishes
-      const sideBudgetMax = Math.min(remaining, Math.floor(desiredTotal * (0.02 + Math.random() * 0.05)));
-      let mainTarget = remaining - sideBudgetMax;
-
-      let safety = 0;
-      while (mainTarget >= 30 && safety < 20000) {
-        safety++;
-        const affordable = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= mainTarget);
-        if (affordable.length === 0) break;
-        const pickIdx = affordable[Math.floor(Math.random() * affordable.length)];
-        const price = MENU_ITEMS[pickIdx].price;
-
-        // Add a small batch for faster convergence on large numbers
-        const maxBatch = Math.max(1, Math.min(5, Math.floor(mainTarget / (price * 8))));
-        const qtyToAdd = Math.floor(Math.random() * maxBatch) + 1;
-
-        quantities[pickIdx] += qtyToAdd;
-        mainTarget -= price * qtyToAdd;
-        remaining -= price * qtyToAdd;
+      // Determine exact transfer target (referenced from รวมเงินโอน input if entered)
+      let desiredTransfer = null;
+      if (hasTransferTarget) {
+        desiredTransfer = Math.max(0, Math.round(parsedTransfer / 5) * 5);
+        manualTransferTarget = desiredTransfer;
       }
 
-      // Spend remaining on main dishes if possible before using 5-baht side
-      const affordableMains = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= remaining);
-      while (affordableMains.length > 0 && remaining >= 30) {
-        const valid = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= remaining);
-        if (valid.length === 0) break;
-        const pick = valid[Math.floor(Math.random() * valid.length)];
-        // 75% chance to pick a main dish instead of leaving it all to 5-baht items
-        if (Math.random() < 0.75) {
-          quantities[pick] += 1;
-          remaining -= MENU_ITEMS[pick].price;
-        } else {
-          break;
+      // Determine overall target (with slight random jitter around the entered target total)
+      let desiredGrandTotal = null;
+      if (hasOverallTarget && parsedOverall > 0) {
+        const jitterRange = Math.max(5, Math.round((parsedOverall * 0.025) / 5) * 5);
+        const randomOffsetSteps =
+          Math.floor(Math.random() * ((jitterRange / 5) * 2 + 1)) - jitterRange / 5;
+        desiredGrandTotal = Math.max(
+          5,
+          Math.round(parsedOverall / 5) * 5 + randomOffsetSteps * 5
+        );
+      }
+
+      if (desiredTransfer !== null && desiredGrandTotal !== null) {
+        // Ensure grand total is at least desiredTransfer; remainder goes to Cash
+        if (desiredGrandTotal < desiredTransfer) {
+          desiredGrandTotal = desiredTransfer;
         }
-      }
+        const desiredCash = desiredGrandTotal - desiredTransfer;
 
-      // Fill the rest with 5-baht items so total hits desiredTotal cleanly
-      if (remaining >= 5) {
-        const sideQty = Math.floor(remaining / 5);
-        quantities[sideIndex] += sideQty;
-        remaining -= sideQty * 5;
-      }
+        const transferQuantities = distributeAmountToItems(desiredTransfer);
+        const cashQuantities = distributeAmountToItems(desiredCash);
 
-      // Split each item's quantity randomly between Cash and Transfer
-      quantities.forEach((totalQ, idx) => {
-        if (totalQ <= 0) {
-          state[idx].cashQty = 0;
-          state[idx].transferQty = 0;
-        } else {
-          // Random cash ratio between 30% and 70% per item
-          const cashRatio = 0.25 + Math.random() * 0.5;
-          let cashQ = Math.round(totalQ * cashRatio);
-          // Add slight randomness
-          if (totalQ > 1 && Math.random() < 0.5) {
-            cashQ = Math.floor(Math.random() * (totalQ + 1));
+        MENU_ITEMS.forEach((_, idx) => {
+          state[idx].transferQty = transferQuantities[idx];
+          state[idx].cashQty = cashQuantities[idx];
+        });
+      } else if (desiredTransfer !== null && desiredGrandTotal === null) {
+        // User only entered รวมเงินโอน and clicked Randomize: randomize transfer items to match รวมเงินโอน
+        // and keep existing cash or randomize cash if targetInput was left blank
+        const transferQuantities = distributeAmountToItems(desiredTransfer);
+        MENU_ITEMS.forEach((_, idx) => {
+          state[idx].transferQty = transferQuantities[idx];
+        });
+      } else if (desiredGrandTotal !== null) {
+        // Only overall target entered: randomize total and split into cash & transfer
+        const totalQuantities = distributeAmountToItems(desiredGrandTotal);
+        totalQuantities.forEach((totalQ, idx) => {
+          if (totalQ <= 0) {
+            state[idx].cashQty = 0;
+            state[idx].transferQty = 0;
+          } else {
+            const cashRatio = 0.25 + Math.random() * 0.5;
+            let cashQ = Math.round(totalQ * cashRatio);
+            if (totalQ > 1 && Math.random() < 0.5) {
+              cashQ = Math.floor(Math.random() * (totalQ + 1));
+            }
+            cashQ = Math.max(0, Math.min(totalQ, cashQ));
+            state[idx].cashQty = cashQ;
+            state[idx].transferQty = totalQ - cashQ;
           }
-          cashQ = Math.max(0, Math.min(totalQ, cashQ));
-          state[idx].cashQty = cashQ;
-          state[idx].transferQty = totalQ - cashQ;
-        }
-      });
+        });
+      }
 
-      updateCalculations();
+      updateCalculations(false);
     }
 
     randomizeBtn.addEventListener("click", () => {
-      const val = parseFloat(targetInput.value);
-      randomizeForTarget(val);
+      randomizeAll();
     });
 
     targetInput.addEventListener("keydown", (e) => {
       targetInput.classList.remove("input-error");
       if (e.key === "Enter") {
         e.preventDefault();
-        const val = parseFloat(targetInput.value);
-        randomizeForTarget(val);
+        randomizeAll();
+      }
+    });
+
+    transferTotalInput.addEventListener("keydown", (e) => {
+      transferTotalInput.classList.remove("input-error");
+      if (e.key === "Enter") {
+        e.preventDefault();
+        randomizeAll();
       }
     });
 
     // Initialize empty table on load
     renderTableRows();
-    updateCalculations();
+    updateCalculations(false);
   </script>
 </body>
 </html>

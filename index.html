@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ตารางคำนวณยอดขาย</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,14 +13,13 @@
       --surface: #ffffff;
       --border-strong: #1e293b;
       --border-cell: #334155;
-      --ink: #0f172a;
-      --muted: #64748b;
+      --header-gray: #cccccc;
+      --ink: #1e293b;
+      --muted: #475569;
       --brand: #0f766e;
       --brand-hover: #115e59;
       --brand-ink: #ffffff;
       --accent: #0284c7;
-      --footer-gray: #8c8c8c;
-      --footer-ink: #ffffff;
       --row-hover: #f8fafc;
       --radius: 10px;
       --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
@@ -41,7 +40,7 @@
     }
 
     .container {
-      max-width: 1020px;
+      max-width: 780px;
       margin: 0 auto;
     }
 
@@ -60,27 +59,32 @@
 
     table.sales-table {
       width: 100%;
-      min-width: 720px;
       border-collapse: collapse;
       border: 2px solid var(--border-strong);
       background: var(--surface);
-      font-size: 16px;
+      font-size: 18px;
     }
 
     table.sales-table th,
     table.sales-table td {
       border: 1.5px solid var(--border-cell);
-      padding: 10px 14px;
+      padding: 14px 16px;
       vertical-align: middle;
     }
 
+    /* Gray header matching the uploaded image */
     table.sales-table thead th {
-      background: #fafafa;
-      font-weight: 700;
+      background: var(--header-gray);
+      font-weight: 600;
       text-align: center;
-      color: var(--ink);
-      font-size: 16px;
+      color: #262626;
+      font-size: 20px;
+      padding: 12px 16px;
       white-space: nowrap;
+    }
+
+    table.sales-table tbody tr {
+      transition: background-color 0.12s ease;
     }
 
     table.sales-table tbody tr:hover {
@@ -88,42 +92,39 @@
     }
 
     .col-item {
-      width: 24%;
-      text-align: left;
+      width: 34%;
+      text-align: center;
       font-weight: 500;
+      color: #262626;
+      line-height: 1.35;
+    }
+
+    .item-title {
+      display: block;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .item-sub {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .col-qty {
+      width: 48%;
+      text-align: center;
     }
 
     .col-price {
-      width: 10%;
-      text-align: center;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .col-cash {
-      width: 22%;
-      text-align: center;
-    }
-
-    .col-transfer {
-      width: 22%;
-      text-align: center;
-    }
-
-    .col-total-qty {
-      width: 10%;
+      width: 18%;
       text-align: center;
       font-weight: 600;
+      font-size: 19px;
       font-variant-numeric: tabular-nums;
-      background: #fcfcfd;
-    }
-
-    .col-total-amt {
-      width: 12%;
-      text-align: center;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      background: #fcfcfd;
+      color: var(--ink);
     }
 
     /* Quantity selector controls */
@@ -131,20 +132,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       width: 100%;
-      max-width: 160px;
+      max-width: 210px;
     }
 
     .qty-btn {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: var(--ink);
       font-family: var(--font);
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
@@ -172,15 +173,15 @@
 
     .qty-select {
       flex: 1;
-      min-width: 72px;
-      height: 32px;
-      padding: 2px 8px;
+      min-width: 84px;
+      height: 36px;
+      padding: 2px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       background: #ffffff;
       color: var(--ink);
       font-family: var(--font);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       text-align: center;
       text-align-last: center;
@@ -199,72 +200,24 @@
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
 
-    /* Summary rows matching the uploaded table image */
-    .summary-sub-row td {
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 16px;
-      background: #ffffff;
-    }
-
-    .summary-sub-cell {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .summary-sub-value {
-      font-variant-numeric: tabular-nums;
-      font-size: 17px;
-      color: var(--ink);
-    }
-
-    /* Editable transfer total input inside table */
-    .transfer-total-input {
-      width: 135px;
-      height: 34px;
-      padding: 4px 10px;
-      border: 1.5px solid #94a3b8;
-      border-radius: 6px;
-      font-family: var(--font);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      background: #f8fafc;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-
-    .transfer-total-input:hover {
-      border-color: #64748b;
-      background: #ffffff;
-    }
-
-    .transfer-total-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
-    }
-
+    /* Footer row matching the uploaded image */
     .grand-total-row td {
-      background: var(--footer-gray);
-      color: var(--footer-ink);
-      font-weight: 700;
-      font-size: 17px;
-      padding: 12px 14px;
+      background: var(--header-gray);
+      color: #262626;
+      font-weight: 600;
+      padding: 12px 16px;
     }
 
     .grand-total-label {
       text-align: center;
+      font-size: 20px;
       letter-spacing: 0.01em;
     }
 
     .grand-total-value {
       text-align: center;
-      font-size: 19px;
+      font-size: 20px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
@@ -294,7 +247,7 @@
     }
 
     .target-input {
-      width: 135px;
+      width: 145px;
       height: 40px;
       padding: 6px 12px;
       border: 1.5px solid #cbd5e1;
@@ -315,8 +268,7 @@
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
     }
 
-    .target-input.input-error,
-    .transfer-total-input.input-error {
+    .target-input.input-error {
       border-color: #dc2626;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
     }
@@ -355,6 +307,38 @@
       .sheet-card {
         padding: 14px;
       }
+      table.sales-table th,
+      table.sales-table td {
+        padding: 10px 8px;
+      }
+      table.sales-table thead th,
+      .grand-total-label,
+      .grand-total-value {
+        font-size: 17px;
+      }
+      .item-title {
+        font-size: 15px;
+      }
+      .item-sub {
+        font-size: 11.5px;
+      }
+      .col-price {
+        font-size: 16px;
+      }
+      .qty-control {
+        gap: 4px;
+      }
+      .qty-btn {
+        width: 28px;
+        height: 32px;
+        font-size: 16px;
+      }
+      .qty-select {
+        min-width: 60px;
+        height: 32px;
+        padding: 2px 4px;
+        font-size: 14px;
+      }
       .bottom-bar {
         justify-content: stretch;
       }
@@ -379,43 +363,17 @@
           <thead>
             <tr>
               <th class="col-item">รายการ</th>
+              <th class="col-qty">จำนวน</th>
               <th class="col-price">ราคา</th>
-              <th class="col-cash">จำนวนเงินสด</th>
-              <th class="col-transfer">จำนวนเงินโอน</th>
-              <th class="col-total-qty">จำนวนรวม</th>
-              <th class="col-total-amt">รวม</th>
             </tr>
           </thead>
           <tbody id="menuBody">
             <!-- Populated by JavaScript -->
           </tbody>
           <tfoot>
-            <tr class="summary-sub-row">
-              <td colspan="3">
-                <div class="summary-sub-cell">
-                  <span>รวมเงินสด</span>
-                  <span class="summary-sub-value" id="totalCashAmount"></span>
-                </div>
-              </td>
-              <td colspan="2">
-                <div class="summary-sub-cell">
-                  <label for="transferTotalInput">รวมเงินโอน</label>
-                  <input
-                    type="number"
-                    id="transferTotalInput"
-                    class="transfer-total-input"
-                    min="0"
-                    step="5"
-                    placeholder="ระบุยอดเงินโอน"
-                    aria-label="ระบุยอดรวมเงินโอน"
-                  >
-                </div>
-              </td>
-              <td class="col-total-amt" id="subRowBlankTotal"></td>
-            </tr>
             <tr class="grand-total-row">
-              <td colspan="4" class="grand-total-label">รวมยอดทั้งหมด</td>
-              <td colspan="2" class="grand-total-value" id="grandTotalAmount"></td>
+              <td colspan="2" class="grand-total-label">ยอดรวมสุทธิ</td>
+              <td class="grand-total-value" id="grandTotalAmount"></td>
             </tr>
           </tfoot>
         </table>
@@ -431,7 +389,7 @@
             min="0"
             step="5"
             placeholder="0"
-            aria-label="จำนวนใกล้เคียงกับยอดรวมทั้งหมดเพื่อสุ่ม"
+            aria-label="จำนวนใกล้เคียงกับยอดรวมสุทธิเพื่อสุ่ม"
           >
         </div>
         <button type="button" id="randomizeBtn" class="btn-submit-random">
@@ -442,35 +400,42 @@
   </main>
 
   <script>
+    // Menu definitions matching the uploaded table image
     const MENU_ITEMS = [
-      { id: 0, name: "ก๋วยเตี๋ยวธรรมดา", price: 30 },
-      { id: 1, name: "ก๋วยเตี๋ยวพิเศษ(หมู)", price: 40 },
-      { id: 2, name: "ก๋วยเตี๋ยวพิเศษ(เนื้อ)", price: 45 },
-      { id: 3, name: "เกาเหลา", price: 40 },
-      { id: 4, name: "ราดหน้า", price: 40 },
-      { id: 5, name: "ส้มตำ", price: 30 },
-      { id: 6, name: "ส้มตำพิเศษ", price: 40 },
-      { id: 7, name: "ข้าวมันไก่", price: 40 },
-      { id: 8, name: "ลาบ/น้ำตก", price: 40 },
-      { id: 9, name: "ข้าวเหนียว ขนมจีน<br>เปล่า", price: 5 },
-      { id: 10, name: "ขนมจีนน้ำยา", price: 35 }
+      {
+        id: 0,
+        title: "หมูย่างกะทิ  ( 10.-)",
+        subtext: "",
+        price: 10
+      },
+      {
+        id: 1,
+        title: "ข้าวเหนียว ( 5.-)",
+        subtext: "",
+        price: 5
+      },
+      {
+        id: 2,
+        title: "ชุด ตักบาตร ( 50.-)",
+        subtext: "(หมูย่าง 4 ข้าวเหนียว 1)",
+        price: 50
+      },
+      {
+        id: 3,
+        title: "ชุดเซ็ท ( 100.-)",
+        subtext: "(หมูย่าง 8 ข้าวเหนียว 4)",
+        price: 100
+      }
     ];
 
     const DEFAULT_MAX_OPTION = 200;
 
-    // State holds cashQty and transferQty for each row
+    // Application state storing quantity for each menu item
     const state = MENU_ITEMS.map(() => ({
-      cashQty: 0,
-      transferQty: 0
+      qty: 0
     }));
 
-    // Track whether the user manually specified a transfer total before randomizing
-    let manualTransferTarget = null;
-
     const menuBody = document.getElementById("menuBody");
-    const totalCashEl = document.getElementById("totalCashAmount");
-    const transferTotalInput = document.getElementById("transferTotalInput");
-    const subRowBlankTotalEl = document.getElementById("subRowBlankTotal");
     const grandTotalEl = document.getElementById("grandTotalAmount");
     const targetInput = document.getElementById("targetTotalInput");
     const randomizeBtn = document.getElementById("randomizeBtn");
@@ -508,90 +473,57 @@
         const tr = document.createElement("tr");
         tr.dataset.index = index;
 
+        const subtextHtml = item.subtext
+          ? `<span class="item-sub">${item.subtext}</span>`
+          : "";
+
         tr.innerHTML = `
-          <td class="col-item">${item.name}</td>
-          <td class="col-price">${item.price}</td>
-          <td class="col-cash">
+          <td class="col-item">
+            <span class="item-title">${item.title}</span>
+            ${subtextHtml}
+          </td>
+          <td class="col-qty">
             <div class="qty-control">
-              <button type="button" class="qty-btn" data-action="dec" data-type="cash" data-index="${index}" aria-label="ลดจำนวนเงินสด">-</button>
-              <select class="qty-select" id="cash-select-${index}" data-type="cash" data-index="${index}" aria-label="จำนวนเงินสด ${item.name.replace('<br>', ' ')}">
-                ${buildOptionsHtml(DEFAULT_MAX_OPTION, state[index].cashQty)}
+              <button type="button" class="qty-btn" data-action="dec" data-index="${index}" aria-label="ลดจำนวน ${item.title}">-</button>
+              <select class="qty-select" id="qty-select-${index}" data-index="${index}" aria-label="จำนวน ${item.title}">
+                ${buildOptionsHtml(DEFAULT_MAX_OPTION, state[index].qty)}
               </select>
-              <button type="button" class="qty-btn" data-action="inc" data-type="cash" data-index="${index}" aria-label="เพิ่มจำนวนเงินสด">+</button>
+              <button type="button" class="qty-btn" data-action="inc" data-index="${index}" aria-label="เพิ่มจำนวน ${item.title}">+</button>
             </div>
           </td>
-          <td class="col-transfer">
-            <div class="qty-control">
-              <button type="button" class="qty-btn" data-action="dec" data-type="transfer" data-index="${index}" aria-label="ลดจำนวนเงินโอน">-</button>
-              <select class="qty-select" id="transfer-select-${index}" data-type="transfer" data-index="${index}" aria-label="จำนวนเงินโอน ${item.name.replace('<br>', ' ')}">
-                ${buildOptionsHtml(DEFAULT_MAX_OPTION, state[index].transferQty)}
-              </select>
-              <button type="button" class="qty-btn" data-action="inc" data-type="transfer" data-index="${index}" aria-label="เพิ่มจำนวนเงินโอน">+</button>
-            </div>
-          </td>
-          <td class="col-total-qty" id="row-qty-${index}"></td>
-          <td class="col-total-amt" id="row-amt-${index}"></td>
+          <td class="col-price" id="row-price-${index}"></td>
         `;
 
         menuBody.appendChild(tr);
       });
     }
 
-    function updateCalculations(preserveTransferInput = false) {
-      let sumCashAmount = 0;
-      let sumTransferAmount = 0;
-      let sumTotalQty = 0;
-      let hasAnyValue = false;
+    function updateCalculations() {
+      let grandTotal = 0;
 
       MENU_ITEMS.forEach((item, index) => {
-        const cashQty = state[index].cashQty;
-        const transferQty = state[index].transferQty;
-        const rowQty = cashQty + transferQty;
-        const rowAmt = rowQty * item.price;
+        const qty = state[index].qty;
+        const lineTotal = qty * item.price;
+        grandTotal += lineTotal;
 
-        if (rowQty > 0) {
-          hasAnyValue = true;
+        const qtySelect = document.getElementById(`qty-select-${index}`);
+        if (qtySelect) {
+          ensureSelectCapacity(qtySelect, qty);
         }
 
-        sumCashAmount += cashQty * item.price;
-        sumTransferAmount += transferQty * item.price;
-        sumTotalQty += rowQty;
-
-        const cashSelect = document.getElementById(`cash-select-${index}`);
-        const transferSelect = document.getElementById(`transfer-select-${index}`);
-        if (cashSelect) ensureSelectCapacity(cashSelect, cashQty);
-        if (transferSelect) ensureSelectCapacity(transferSelect, transferQty);
-
-        const rowQtyEl = document.getElementById(`row-qty-${index}`);
-        const rowAmtEl = document.getElementById(`row-amt-${index}`);
-
-        if (rowQtyEl) {
-          rowQtyEl.textContent = rowQty > 0 ? formatNumber(rowQty) : "";
-        }
-        if (rowAmtEl) {
-          rowAmtEl.textContent = rowAmt > 0 ? formatNumber(rowAmt) : "";
+        const rowPriceEl = document.getElementById(`row-price-${index}`);
+        if (rowPriceEl) {
+          rowPriceEl.textContent = qty > 0 ? formatNumber(lineTotal) : "";
         }
       });
 
-      const effectiveTransfer =
-        preserveTransferInput && manualTransferTarget !== null && !hasAnyValue
-          ? manualTransferTarget
-          : sumTransferAmount;
-
-      const grandTotal = sumCashAmount + effectiveTransfer;
-      const showTotals = hasAnyValue || (manualTransferTarget !== null && manualTransferTarget > 0);
-
-      totalCashEl.textContent = showTotals ? `${formatNumber(sumCashAmount)}` : "";
-
-      if (!preserveTransferInput) {
-        transferTotalInput.value = showTotals ? String(sumTransferAmount) : "";
-      }
-
-      subRowBlankTotalEl.textContent = hasAnyValue ? `${formatNumber(sumTotalQty)}` : "";
-      grandTotalEl.textContent = showTotals ? `${formatNumber(grandTotal)}` : "";
+      grandTotalEl.textContent = grandTotal > 0 ? formatNumber(grandTotal) : "";
     }
 
-    // Helper: distribute an exact target amount (rounded to 5 baht) into menu item quantities
+    /**
+     * Distributes a target baht amount (rounded to nearest 5) naturally across
+     * the 4 items (prices: 10, 5, 50, 100) so the exact sum matches targetAmount.
+     */
     function distributeAmountToItems(targetAmount) {
       const quantities = new Array(MENU_ITEMS.length).fill(0);
       let remaining = Math.max(0, Math.round(targetAmount / 5) * 5);
@@ -600,215 +532,116 @@
         return quantities;
       }
 
-      const mainIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10];
-      const sideIndex = 9; // ข้าวเหนียว ขนมจีนเปล่า (price 5)
-
-      // Reserve a small portion (around 2% - 6%) for the 5-baht side item, spend the rest on main dishes
-      const sideBudgetMax = Math.min(remaining, Math.floor(remaining * (0.02 + Math.random() * 0.05)));
-      let mainTarget = remaining - sideBudgetMax;
+      // Weighted random selection so sets and skewers appear realistically
+      const weightedPool = [
+        { index: 3, price: 100, weight: 3 }, // ชุดเซ็ท (100.-)
+        { index: 2, price: 50, weight: 4 },  // ชุด ตักบาตร (50.-)
+        { index: 0, price: 10, weight: 5 },  // หมูย่างกะทิ (10.-)
+        { index: 1, price: 5, weight: 2 }    // ข้าวเหนียว (5.-)
+      ];
 
       let safety = 0;
-      while (mainTarget >= 30 && safety < 20000) {
+      while (remaining >= 5 && safety < 25000) {
         safety++;
-        const affordable = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= mainTarget);
+        const affordable = weightedPool.filter((item) => item.price <= remaining);
         if (affordable.length === 0) break;
-        const pickIdx = affordable[Math.floor(Math.random() * affordable.length)];
-        const price = MENU_ITEMS[pickIdx].price;
 
-        const maxBatch = Math.max(1, Math.min(5, Math.floor(mainTarget / (price * 8))));
-        const qtyToAdd = Math.floor(Math.random() * maxBatch) + 1;
-
-        quantities[pickIdx] += qtyToAdd;
-        mainTarget -= price * qtyToAdd;
-        remaining -= price * qtyToAdd;
-      }
-
-      // Spend remaining on main dishes if possible before using 5-baht side
-      while (remaining >= 30) {
-        const valid = mainIndices.filter((idx) => MENU_ITEMS[idx].price <= remaining);
-        if (valid.length === 0) break;
-        const pick = valid[Math.floor(Math.random() * valid.length)];
-        if (Math.random() < 0.8) {
-          quantities[pick] += 1;
-          remaining -= MENU_ITEMS[pick].price;
-        } else {
-          break;
+        const totalWeight = affordable.reduce((sum, item) => sum + item.weight, 0);
+        let r = Math.random() * totalWeight;
+        let chosen = affordable[0];
+        for (const candidate of affordable) {
+          if (r < candidate.weight) {
+            chosen = candidate;
+            break;
+          }
+          r -= candidate.weight;
         }
+
+        // Occasionally add small batches (1 to 3) when remaining budget is large
+        const maxPossible = Math.floor(remaining / chosen.price);
+        const batchCap = Math.min(maxPossible, Math.max(1, Math.floor(remaining / (chosen.price * 6))));
+        const addQty = Math.floor(Math.random() * batchCap) + 1;
+
+        quantities[chosen.index] += addQty;
+        remaining -= chosen.price * addQty;
       }
 
-      // Fill any remainder with 5-baht items so the column sum matches targetAmount
+      // Fill any leftover multiple of 5 with ข้าวเหนียว (5.-) to ensure exact sum
       if (remaining >= 5) {
-        const sideQty = Math.floor(remaining / 5);
-        quantities[sideIndex] += sideQty;
-        remaining -= sideQty * 5;
+        const extraStickyRice = Math.floor(remaining / 5);
+        quantities[1] += extraStickyRice;
+        remaining -= extraStickyRice * 5;
       }
 
       return quantities;
     }
 
-    // Event delegation for select change and +/- buttons
-    menuBody.addEventListener("change", (e) => {
-      const target = e.target;
-      if (target.classList.contains("qty-select")) {
-        const index = Number(target.dataset.index);
-        const type = target.dataset.type;
-        const val = Math.max(0, parseInt(target.value, 10) || 0);
-        if (type === "cash") {
-          state[index].cashQty = val;
-        } else if (type === "transfer") {
-          state[index].transferQty = val;
-          manualTransferTarget = null;
-        }
-        updateCalculations(false);
-      }
-    });
-
-    menuBody.addEventListener("click", (e) => {
-      const btn = e.target.closest(".qty-btn");
-      if (!btn) return;
-      const index = Number(btn.dataset.index);
-      const type = btn.dataset.type;
-      const action = btn.dataset.action;
-
-      const key = type === "cash" ? "cashQty" : "transferQty";
-      let current = state[index][key];
-      if (action === "inc") {
-        current += 1;
-      } else if (action === "dec") {
-        current = Math.max(0, current - 1);
-      }
-      state[index][key] = current;
-      if (type === "transfer") {
-        manualTransferTarget = null;
-      }
-      updateCalculations(false);
-    });
-
-    // When user types in the "รวมเงินโอน" input box
-    transferTotalInput.addEventListener("input", () => {
-      transferTotalInput.classList.remove("input-error");
-      const raw = transferTotalInput.value.trim();
-      if (raw === "") {
-        manualTransferTarget = null;
-      } else {
-        const parsed = parseFloat(raw);
-        manualTransferTarget = !isNaN(parsed) && parsed >= 0 ? parsed : null;
-      }
-      updateCalculations(true);
-    });
-
-    // Randomizer logic referencing the specified Transfer Total ("รวมเงินโอน")
     function randomizeAll() {
-      const rawTargetStr = targetInput.value.trim();
-      const rawTransferStr = transferTotalInput.value.trim();
+      const rawStr = targetInput.value.trim();
+      const parsed = parseFloat(rawStr);
 
-      const hasOverallTarget = rawTargetStr !== "";
-      const hasTransferTarget = rawTransferStr !== "";
-
-      const parsedOverall = parseFloat(rawTargetStr);
-      const parsedTransfer = parseFloat(rawTransferStr);
-
-      if (!hasOverallTarget && !hasTransferTarget) {
+      if (rawStr === "" || isNaN(parsed) || parsed < 0) {
         targetInput.classList.add("input-error");
         targetInput.focus();
-        return;
-      }
-
-      if (hasOverallTarget && (isNaN(parsedOverall) || parsedOverall < 0)) {
-        targetInput.classList.add("input-error");
-        targetInput.focus();
-        return;
-      }
-
-      if (hasTransferTarget && (isNaN(parsedTransfer) || parsedTransfer < 0)) {
-        transferTotalInput.classList.add("input-error");
-        transferTotalInput.focus();
         return;
       }
 
       targetInput.classList.remove("input-error");
-      transferTotalInput.classList.remove("input-error");
 
-      // Case 1: Both values are 0
-      if (
-        (hasOverallTarget ? parsedOverall === 0 : true) &&
-        (hasTransferTarget ? parsedTransfer === 0 : true)
-      ) {
+      if (parsed === 0) {
         state.forEach((row) => {
-          row.cashQty = 0;
-          row.transferQty = 0;
+          row.qty = 0;
         });
-        manualTransferTarget = 0;
-        updateCalculations(false);
+        updateCalculations();
         return;
       }
 
-      // Determine exact transfer target (referenced from รวมเงินโอน input if entered)
-      let desiredTransfer = null;
-      if (hasTransferTarget) {
-        desiredTransfer = Math.max(0, Math.round(parsedTransfer / 5) * 5);
-        manualTransferTarget = desiredTransfer;
+      const roundedBase = Math.max(5, Math.round(parsed / 5) * 5);
+
+      // Add subtle realistic jitter (in steps of 5 baht, ~2.5%) for larger targets
+      let desiredTotal = roundedBase;
+      if (roundedBase >= 50) {
+        const jitterRange = Math.max(5, Math.round((roundedBase * 0.025) / 5) * 5);
+        const maxSteps = jitterRange / 5;
+        const randomSteps = Math.floor(Math.random() * (maxSteps * 2 + 1)) - maxSteps;
+        desiredTotal = Math.max(5, roundedBase + randomSteps * 5);
       }
 
-      // Determine overall target (with slight random jitter around the entered target total)
-      let desiredGrandTotal = null;
-      if (hasOverallTarget && parsedOverall > 0) {
-        const jitterRange = Math.max(5, Math.round((parsedOverall * 0.025) / 5) * 5);
-        const randomOffsetSteps =
-          Math.floor(Math.random() * ((jitterRange / 5) * 2 + 1)) - jitterRange / 5;
-        desiredGrandTotal = Math.max(
-          5,
-          Math.round(parsedOverall / 5) * 5 + randomOffsetSteps * 5
-        );
-      }
+      const distributed = distributeAmountToItems(desiredTotal);
+      MENU_ITEMS.forEach((_, idx) => {
+        state[idx].qty = distributed[idx];
+      });
 
-      if (desiredTransfer !== null && desiredGrandTotal !== null) {
-        // Ensure grand total is at least desiredTransfer; remainder goes to Cash
-        if (desiredGrandTotal < desiredTransfer) {
-          desiredGrandTotal = desiredTransfer;
-        }
-        const desiredCash = desiredGrandTotal - desiredTransfer;
-
-        const transferQuantities = distributeAmountToItems(desiredTransfer);
-        const cashQuantities = distributeAmountToItems(desiredCash);
-
-        MENU_ITEMS.forEach((_, idx) => {
-          state[idx].transferQty = transferQuantities[idx];
-          state[idx].cashQty = cashQuantities[idx];
-        });
-      } else if (desiredTransfer !== null && desiredGrandTotal === null) {
-        // User only entered รวมเงินโอน and clicked Randomize: randomize transfer items to match รวมเงินโอน
-        // and keep existing cash or randomize cash if targetInput was left blank
-        const transferQuantities = distributeAmountToItems(desiredTransfer);
-        MENU_ITEMS.forEach((_, idx) => {
-          state[idx].transferQty = transferQuantities[idx];
-        });
-      } else if (desiredGrandTotal !== null) {
-        // Only overall target entered: randomize total and split into cash & transfer
-        const totalQuantities = distributeAmountToItems(desiredGrandTotal);
-        totalQuantities.forEach((totalQ, idx) => {
-          if (totalQ <= 0) {
-            state[idx].cashQty = 0;
-            state[idx].transferQty = 0;
-          } else {
-            const cashRatio = 0.25 + Math.random() * 0.5;
-            let cashQ = Math.round(totalQ * cashRatio);
-            if (totalQ > 1 && Math.random() < 0.5) {
-              cashQ = Math.floor(Math.random() * (totalQ + 1));
-            }
-            cashQ = Math.max(0, Math.min(totalQ, cashQ));
-            state[idx].cashQty = cashQ;
-            state[idx].transferQty = totalQ - cashQ;
-          }
-        });
-      }
-
-      updateCalculations(false);
+      updateCalculations();
     }
 
-    randomizeBtn.addEventListener("click", () => {
-      randomizeAll();
+    // Event delegation for select dropdown changes
+    menuBody.addEventListener("change", (e) => {
+      const target = e.target;
+      if (target.classList.contains("qty-select")) {
+        const index = Number(target.dataset.index);
+        const val = Math.max(0, parseInt(target.value, 10) || 0);
+        state[index].qty = val;
+        updateCalculations();
+      }
     });
+
+    // Event delegation for +/- buttons
+    menuBody.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qty-btn");
+      if (!btn) return;
+      const index = Number(btn.dataset.index);
+      const action = btn.dataset.action;
+
+      if (action === "inc") {
+        state[index].qty += 1;
+      } else if (action === "dec") {
+        state[index].qty = Math.max(0, state[index].qty - 1);
+      }
+      updateCalculations();
+    });
+
+    randomizeBtn.addEventListener("click", randomizeAll);
 
     targetInput.addEventListener("keydown", (e) => {
       targetInput.classList.remove("input-error");
@@ -818,17 +651,13 @@
       }
     });
 
-    transferTotalInput.addEventListener("keydown", (e) => {
-      transferTotalInput.classList.remove("input-error");
-      if (e.key === "Enter") {
-        e.preventDefault();
-        randomizeAll();
-      }
+    targetInput.addEventListener("input", () => {
+      targetInput.classList.remove("input-error");
     });
 
     // Initialize empty table on load
     renderTableRows();
-    updateCalculations(false);
+    updateCalculations();
   </script>
 </body>
 </html>
